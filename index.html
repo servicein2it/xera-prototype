@@ -354,6 +354,141 @@
       transform: translate(2px, -2px);
     }
 
+    /* ── CTA group ── */
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* ── How-to (secondary) button ── */
+    .howto-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      animation: fadeUp 0.7s ease 0.4s both;
+    }
+
+    .howto-btn:hover {
+      background: rgba(124, 92, 252, 0.12);
+      border-color: rgba(124, 92, 252, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .howto-btn svg {
+      color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    /* ── Modal ── */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal[hidden] { display: none; }
+
+    .modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fadeIn 0.2s ease both;
+    }
+
+    .modal__card {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 26px 22px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 30px 80px rgba(0,0,0,0.7),
+        0 0 60px var(--accent-glow);
+      animation: modalIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    }
+
+    .modal__title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .modal__hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal__video {
+      width: 100%;
+      max-height: 70vh;
+      border-radius: 14px;
+      background: #000;
+      display: block;
+    }
+
+    .modal__close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      line-height: 1;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .modal__close:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.12);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0)    scale(1);    }
+    }
+
+    /* lock body scroll when modal open */
+    body.modal-open { overflow: hidden; }
+
     /* ── Footer ── */
     footer {
       position: relative;
@@ -390,6 +525,9 @@
       .card-url { display: none; }
       .status-tag { font-size: 0.66rem; padding: 5px 12px; }
       .device-cta { font-size: 0.85rem; padding: 12px 22px; }
+      .howto-btn  { font-size: 0.82rem; padding: 11px 18px; }
+      .modal__card { padding: 22px 18px 18px; }
+      .modal__title { font-size: 1.05rem; }
     }
   </style>
 </head>
@@ -433,24 +571,89 @@
       </div>
     </div>
 
-    <!-- Direct link CTA -->
-    <a
-      class="device-cta"
-      href="https://www.figma.com/proto/qDKaCnAkzX0iP73Ec1qGfw/XERA-1?node-id=1501-5587&starting-point-node-id=1501%3A5587&scaling=scale-down&t=eJQoMX96YTnPxu5W-1"
-      target="_blank"
-      rel="noopener"
-    >
-      <svg class="device-cta__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
-        <line x1="11" y1="18" x2="13" y2="18"></line>
-      </svg>
-      <span>Open Mobile View</span>
-      <svg class="device-cta__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M7 17L17 7"></path>
-        <path d="M8 7h9v9"></path>
-      </svg>
-    </a>
+    <!-- CTA group -->
+    <div class="cta-group">
+      <!-- Direct link CTA -->
+      <a
+        class="device-cta"
+        href="https://www.figma.com/proto/qDKaCnAkzX0iP73Ec1qGfw/XERA-1?node-id=1501-5587&starting-point-node-id=1501%3A5587&scaling=scale-down&t=eJQoMX96YTnPxu5W-1"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg class="device-cta__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+          <line x1="11" y1="18" x2="13" y2="18"></line>
+        </svg>
+        <span>Open Mobile View</span>
+        <svg class="device-cta__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7"></path>
+          <path d="M8 7h9v9"></path>
+        </svg>
+      </a>
+
+      <!-- How-to button (opens video modal) -->
+      <button class="howto-btn" type="button" id="howto-open" aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>How to add to Home Screen</span>
+      </button>
+    </div>
   </main>
+
+  <!-- How-to video modal -->
+  <div class="modal" id="howto-modal" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="document">
+      <button class="modal__close" type="button" aria-label="Close" data-close>&times;</button>
+      <h3 class="modal__title" id="howto-title">How to add to Home Screen</h3>
+      <p class="modal__hint">Follow the steps shown in the video.</p>
+      <video
+        class="modal__video"
+        id="howto-video"
+        src="how-to-add-home-screen.mp4"
+        muted
+        playsinline
+        controls
+        preload="metadata"
+      ></video>
+    </div>
+  </div>
+
+  <!-- Modal control -->
+  <script>
+    (function () {
+      var openBtn = document.getElementById('howto-open');
+      var modal   = document.getElementById('howto-modal');
+      var video   = document.getElementById('howto-video');
+      if (!openBtn || !modal || !video) return;
+
+      function openModal() {
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+        video.muted = true;
+        video.currentTime = 0;
+        var p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        video.pause();
+      }
+
+      openBtn.addEventListener('click', openModal);
+
+      modal.addEventListener('click', function (e) {
+        if (e.target.hasAttribute('data-close')) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closeModal();
+      });
+    })();
+  </script>
 
   <!-- Footer -->
   <footer>
