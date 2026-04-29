@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xera Prototype</title>
+  <meta name="description" content="Interactive prototype for Xera — explore the design and user experience." />
+
+  <!-- No-cache: always load fresh content -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <!-- Redirect to Figma when launched from Home Screen (PWA standalone mode) -->
+  <script>
+    (function () {
+      var figmaUrl = 'https://www.figma.com/proto/qDKaCnAkzX0iP73Ec1qGfw/XERA-1?node-id=1501-5587&starting-point-node-id=1501%3A5587&t=ILSGlKStavrdEQCH-1';
+      var isStandalone =
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+      if (isStandalone) {
+        window.location.replace(figmaUrl);
+      }
+    })();
+  </script>
+
+  <!-- Favicons (?v= busts browser cache when icon changes) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2" />
+  <link rel="shortcut icon" href="icons/favicon-32.png?v=2" />
+
+  <!-- PWA / Add to Home Screen -->
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="application-name" content="Xera" />
+
+  <!-- iOS Add to Home Screen -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Xera" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark:        #0a0a0f;
+      --bg-card:        #12121a;
+      --accent-1:       #7c5cfc;
+      --accent-2:       #c084fc;
+      --accent-glow:    rgba(124, 92, 252, 0.35);
+      --text-primary:   #f0eeff;
+      --text-muted:     #8a849e;
+      --border:         rgba(124, 92, 252, 0.25);
+      --radius-lg:      20px;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background blobs ── */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(124,92,252,0.18) 0%, transparent 70%);
+      top: -120px;
+      left: -180px;
+    }
+    body::after {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(192,132,252,0.14) 0%, transparent 70%);
+      bottom: -100px;
+      right: -140px;
+    }
+
+    /* ── Header / Nav ── */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 22px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      background: rgba(10, 10, 15, 0.6);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      border: 1px solid rgba(192,132,252,0.4);
+      border-radius: 99px;
+      padding: 5px 14px;
+    }
+
+    /* ── Main content ── */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      padding: 60px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    /* ── Title block ── */
+    .title-block {
+      text-align: center;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      margin: 0 auto 22px;
+      display: block;
+      object-fit: cover;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08) inset,
+        0 14px 40px rgba(124, 92, 252, 0.35),
+        0 0 60px var(--accent-glow);
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-1);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 460px;
+      margin-inline: auto;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffd479;
+      background: rgba(255, 189, 46, 0.08);
+      border: 1px solid rgba(255, 189, 46, 0.35);
+      border-radius: 99px;
+    }
+
+    .status-tag::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffbd2e;
+      box-shadow: 0 0 10px rgba(255, 189, 46, 0.8);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* ── Prototype card ── */
+    .proto-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 24px 80px rgba(0,0,0,0.55),
+        0 0 60px var(--accent-glow);
+      animation: fadeUp 0.7s ease 0.15s both;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .proto-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06) inset,
+        0 32px 100px rgba(0,0,0,0.65),
+        0 0 80px var(--accent-glow);
+    }
+
+    /* ── Card top bar ── */
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot-red   { background: #ff5f57; }
+    .dot-yel   { background: #ffbd2e; }
+    .dot-grn   { background: #27c93f; }
+
+    .card-url {
+      flex: 1;
+      margin-left: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Figma iframe ── */
+    .figma-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: calc(var(--radius-lg) - 6px);
+      overflow: hidden;
+      /* maintain aspect ratio ~16:9 */
+      aspect-ratio: 16 / 9;
+    }
+
+    .figma-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ── Device CTA button ── */
+    .device-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: #fff;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 99px;
+      box-shadow:
+        0 10px 30px rgba(124, 92, 252, 0.35),
+        0 0 0 1px rgba(255,255,255,0.06) inset;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+
+    .device-cta:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow:
+        0 14px 40px rgba(124, 92, 252, 0.5),
+        0 0 0 1px rgba(255,255,255,0.1) inset;
+    }
+
+    .device-cta:active {
+      transform: translateY(0);
+    }
+
+    .device-cta__icon,
+    .device-cta__arrow {
+      flex-shrink: 0;
+    }
+
+    .device-cta__arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .device-cta:hover .device-cta__arrow {
+      transform: translate(2px, -2px);
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      padding: 20px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    footer a:hover { opacity: 0.75; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header { padding: 18px 20px; }
+      main   { padding: 40px 16px 60px; }
+      footer { padding: 16px 20px; }
+      .card-url { display: none; }
+      .status-tag { font-size: 0.66rem; padding: 5px 12px; }
+      .device-cta { font-size: 0.85rem; padding: 12px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <span class="logo">Xera</span>
+    <span class="badge">Prototype</span>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <!-- Title -->
+    <div class="title-block">
+      <img class="hero-logo" src="Logo-Xera.png" alt="Xera logo" />
+      <p class="eyebrow">Development &amp; Beta Version</p>
+      <h1>Xera Prototype</h1>
+      <p class="subtitle">Explore the interactive prototype of Xera. Click through screens to experience the full user flow.</p>
+      <p class="status-tag">System Development (Development &amp; Beta Version)</p>
+    </div>
+
+    <!-- Prototype card -->
+    <div class="proto-card">
+      <!-- Fake browser chrome -->
+      <div class="card-topbar">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yel"></span>
+        <span class="dot dot-grn"></span>
+        <span class="card-url">xeraapp.com › XERA BETA › prototype</span>
+      </div>
+
+      <!-- Figma embed -->
+      <div class="figma-wrapper">
+        <iframe
+          id="xera-figma-embed"
+          src="https://embed.figma.com/proto/qDKaCnAkzX0iP73Ec1qGfw/XERA-1?node-id=1501-5587&p=f&scaling=scale-down&content-scaling=fixed&page-id=1501%3A3393&starting-point-node-id=1501%3A5587&show-proto-sidebar=1&embed-host=share"
+          allowfullscreen
+          title="Xera Prototype – Figma"
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- Direct link CTA -->
+    <a
+      class="device-cta"
+      href="https://www.figma.com/proto/qDKaCnAkzX0iP73Ec1qGfw/XERA-1?node-id=1501-5587&starting-point-node-id=1501%3A5587&scaling=scale-down&t=eJQoMX96YTnPxu5W-1"
+      target="_blank"
+      rel="noopener"
+    >
+      <svg class="device-cta__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+        <line x1="11" y1="18" x2="13" y2="18"></line>
+      </svg>
+      <span>Open Mobile View</span>
+      <svg class="device-cta__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 17L17 7"></path>
+        <path d="M8 7h9v9"></path>
+      </svg>
+    </a>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <span>Xera &copy; 2026</span>
+    <span>·</span>
+    <span>Built with IN2IT Team</span>
+  </footer>
+
+</body>
+</html>
